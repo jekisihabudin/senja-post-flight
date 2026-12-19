@@ -24,7 +24,7 @@ reserved for target rings and landing-lane lights.
    stilt villages, then drop the parcel on the mail pad.
 2. **Storm Gap**: rain, gusting crosswind that really pushes the
    aircraft, drifting rings and tight fuel. Full throttle burns about
-   three times cruise, so gliding the gusts matters.
+   about twice cruise, so gliding the gusts matters.
 3. **Night Landing**: follow the buoy lights and put the floats on the
    water lane. The landing is graded S/A/B/C/D from your actual
    touchdown: sink rate, lane offset and speed.

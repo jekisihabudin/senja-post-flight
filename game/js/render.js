@@ -61,7 +61,7 @@ SP.Render = (function () {
       ctx.fillRect(0, 0, W, H);
     }
     drawCockpitFrame(ctx, s);
-    SP.Hud.draw(ctx, s);
+    if (s.mode === 'fly' || s.mode === 'paused') SP.Hud.draw(ctx, s);
   }
 
   function drawStars(ctx, t) {

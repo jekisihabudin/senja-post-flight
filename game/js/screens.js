@@ -7,6 +7,7 @@ SP.Screens = (function () {
   var BRASS = '#d9a441', CREAM = '#f7ead2', TEAL = '#39c2b0';
   var START_BTN = { x: 490, y: 520, w: 300, h: 62 };
   var REFIT_BTNS = [0, 1, 2].map(function (i) { return { x: 190 + i * 320, y: 400, w: 280, h: 150 }; });
+  var DEBRIEF_BTN = { x: 490, y: 528, w: 300, h: 56 };
 
   function shade(ctx) { ctx.fillStyle = 'rgba(10,20,28,0.45)'; ctx.fillRect(0, 0, 1280, 720); }
   function button(ctx, b, label, sub) {
@@ -53,7 +54,7 @@ SP.Screens = (function () {
       var b = REFIT_BTNS[i];
       button(ctx, b, refit.key + '  ' + refit.name, refit.desc);
       ctx.fillStyle = CREAM; ctx.font = '15px Verdana';
-      ctx.fillText('Fuel ' + refit.fuel + ' L', b.x + b.w / 2, b.y + 98);
+      ctx.fillText('Fuel ' + SP.Hangar.apply(refit, SP.Missions.SORTIES[s.sortieIndex].fuelScale).fuel + ' L this sortie', b.x + b.w / 2, b.y + 98);
       ctx.fillText('Power x' + refit.power + ' · Agility x' + refit.agility, b.x + b.w / 2, b.y + 124);
     });
     ctx.font = '16px Verdana';
@@ -83,7 +84,7 @@ SP.Screens = (function () {
       ctx.fillStyle = BRASS; ctx.font = 'bold 24px Verdana';
       ctx.fillText('Night landing grade ' + s.landingGrade.letter + ': ' + s.landingGrade.note, 640, y + 58);
     }
-    button(ctx, { x: 490, y: 528, w: 300, h: 56 }, 'FLY AGAIN (Enter)');
+    button(ctx, DEBRIEF_BTN, 'FLY AGAIN (Enter)');
   }
   function paused(ctx) {
     shade(ctx); ctx.textAlign = 'center';
@@ -103,5 +104,5 @@ SP.Screens = (function () {
     return click && click.x >= b.x && click.x <= b.x + b.w && click.y >= b.y && click.y <= b.y + b.h;
   }
   return { title: title, hangar: hangar, debrief: debrief, paused: paused,
-    START_BTN: START_BTN, REFIT_BTNS: REFIT_BTNS, hit: hit };
+    START_BTN: START_BTN, REFIT_BTNS: REFIT_BTNS, DEBRIEF_BTN: DEBRIEF_BTN, hit: hit };
 })();

@@ -20,7 +20,7 @@ var SP = window.SP || {};
 
   var s = {
     mode: 'title', sortieIndex: 0, flight: null, mission: null, weather: null,
-    refit: SP.Hangar.apply(null, 1), refitName: 'Standard rig',
+    refit: SP.Hangar.apply(null, 1), refitName: 'Standard rig', refitChoice: null,
     scoreTotal: 0, results: [], landingGrade: null,
     message: '', messageT: 0, t: 0, muted: false, frozen: false, crashReason: ''
   };
@@ -28,6 +28,8 @@ var SP = window.SP || {};
   function startSortie(index, refitChoice) {
     var sortie = SP.Missions.SORTIES[index];
     s.sortieIndex = index;
+    s.refitChoice = refitChoice;
+    s.landingGrade = null;
     s.refit = SP.Hangar.apply(refitChoice, sortie.fuelScale);
     s.refitName = s.refit.name;
     s.flight = SP.Flight.create(s.refit);
@@ -62,16 +64,17 @@ var SP = window.SP || {};
   function touchdown() {
     var m = s.mission, f = s.flight;
     SP.Audio.splash();
-    if (m.sortie.landing && f.z > m.lane.z - 160) {
+    if (f.speed > 86 || f.vy < -30) {
+      s.crashReason = 'Hit the water too hard at ' + Math.round(f.speed * 1.94) + ' knots.';
+      s.mode = 'crashed';
+    } else if (m.sortie.landing && f.z > m.lane.z - 160 &&
+               Math.abs(f.x - m.lane.x) <= m.lane.width * 0.75) {
       s.landingGrade = SP.LandingGrader.grade({
         vy: f.vy, x: f.x, laneX: m.lane.x, speed: f.speed
       });
       m.score += s.landingGrade.points;
       say('Touchdown: grade ' + s.landingGrade.letter, 3);
       finishSortie('landed');
-    } else if (f.speed > 86 || f.vy < -30) {
-      s.crashReason = 'Hit the water too hard at ' + Math.round(f.speed * 1.94) + ' knots.';
-      s.mode = 'crashed';
     } else {
       say('Forced water landing. Mail kept dry.', 3);
       finishSortie('forced');
@@ -83,6 +86,7 @@ var SP = window.SP || {};
     SP.Weather.step(s.weather, dt);
     SP.Flight.step(f, input, dt, s.weather.windKt, s.refit);
     var events = SP.Missions.step(m, f, s.t);
+    if (f.y <= 8.5 && f.z > 240) { touchdown(); if (s.mode !== 'fly') return; }
     events.forEach(function (ev) {
       if (ev === 'ring') { SP.Audio.ring(); say('Clean ring! ' + m.ringsHit + '/' + m.rings.length, 1.6); }
       if (ev === 'clip') { SP.Audio.clip(); say('Clipped the ring: damage ' + Math.round(f.damage * 100) + '%', 2); }
@@ -93,9 +97,12 @@ var SP = window.SP || {};
       }
       if (ev === 'end') {
         if (m.sortie.landing && !s.landingGrade) {
-          // Flew past the lane: grade the overflight as a poor arrival.
-          s.landingGrade = SP.LandingGrader.grade({ vy: -14, x: f.x, laneX: m.lane.x, speed: f.speed });
-          m.score += Math.round(s.landingGrade.points / 2);
+          // Flew past the lane without touching down: graded on the
+          // actual height, offset and speed at the route end, and the
+          // altitude itself earns nothing.
+          s.landingGrade = SP.LandingGrader.grade({ vy: f.vy, x: f.x, laneX: m.lane.x, speed: f.speed });
+          if (f.y > 30) s.landingGrade = { points: 0, letter: 'D', note: 'Never landed. The mail flies on.' };
+          m.score += s.landingGrade.points;
         }
         finishSortie('complete');
       }
@@ -176,8 +183,8 @@ var SP = window.SP || {};
       if (s.mode === 'title') {
         if (SP.Input.wasPressed('enter') || SP.Screens.hit(click, SP.Screens.START_BTN)) resetGame();
       } else if (s.mode === 'fly') {
-        if (SP.Input.wasPressed('p') || SP.Input.wasPressed('escape')) s.mode = 'paused';
-        else if (SP.Input.wasPressed('r')) startSortie(s.sortieIndex, null);
+        if (SP.Input.wasPressed('p') || SP.Input.wasPressed('escape')) { s.mode = 'paused'; SP.Audio.engine(0, false); }
+        else if (SP.Input.wasPressed('r')) startSortie(s.sortieIndex, s.refitChoice);
         else {
           if (SP.Input.wasPressed(' ')) {
             if (SP.Missions.dropParcel(s.mission, s.flight)) say('Parcel away!', 1.6);
@@ -187,7 +194,7 @@ var SP = window.SP || {};
         }
       } else if (s.mode === 'paused') {
         if (SP.Input.wasPressed('p') || SP.Input.wasPressed('escape')) s.mode = 'fly';
-        else if (SP.Input.wasPressed('r')) startSortie(s.sortieIndex, null);
+        else if (SP.Input.wasPressed('r')) startSortie(s.sortieIndex, s.refitChoice);
       } else if (s.mode === 'hangar') {
         var pick = -1, i;
         for (i = 0; i < 3; i++) {
@@ -195,9 +202,9 @@ var SP = window.SP || {};
         }
         if (pick >= 0) startSortie(s.sortieIndex, SP.Hangar.REFITS[pick]);
       } else if (s.mode === 'debrief') {
-        if (SP.Input.wasPressed('enter') || click) resetGame();
+        if (SP.Input.wasPressed('enter') || SP.Screens.hit(click, SP.Screens.DEBRIEF_BTN)) resetGame();
       } else if (s.mode === 'crashed') {
-        if (SP.Input.wasPressed('r') || SP.Input.wasPressed('enter')) startSortie(s.sortieIndex, null);
+        if (SP.Input.wasPressed('r') || SP.Input.wasPressed('enter')) startSortie(s.sortieIndex, s.refitChoice);
       }
       SP.Input.clearPressed();
     }

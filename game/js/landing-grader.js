@@ -1,6 +1,6 @@
 // Night water-landing grade, computed from the touchdown the player
 // actually flew: vertical speed, lateral offset from the buoy lane
-// centre, forward speed and where along the lane the floats touched.
+// centre and forward speed.
 var SP = window.SP || {};
 SP.LandingGrader = (function () {
   'use strict';

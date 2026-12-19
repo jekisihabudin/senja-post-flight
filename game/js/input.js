@@ -15,6 +15,7 @@ SP.Input = (function () {
       SP.Audio.ensure();
     });
     window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
+    window.addEventListener('blur', function () { keys = {}; });
     canvas.addEventListener('click', function (e) {
       SP.Audio.ensure();
       var rect = canvas.getBoundingClientRect();

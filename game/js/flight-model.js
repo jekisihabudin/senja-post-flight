@@ -24,7 +24,7 @@ SP.Flight = (function () {
     f.throttle = clamp(f.throttle + input.throttleDelta * dt * 0.55, 0, 1);
     if (f.fuel <= 0) { f.throttle = 0; f.engineOn = false; }
     else {
-      // Full throttle burns roughly three times idle cruise.
+      // Full throttle burns roughly twice cruise throttle.
       f.fuel = Math.max(0, f.fuel - dt * (0.55 + f.throttle * f.throttle * 2.1) * refit.burn);
     }
     var damageDrag = 1 - f.damage * 0.35;
