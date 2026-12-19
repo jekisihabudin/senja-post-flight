@@ -1,21 +1,60 @@
-// Local playtest server for game/ (not part of the graded entry).
-// Run: node serve.ts   then open http://localhost:8080
+// Tiny static server for playing SENJA POST locally: node serve.ts
+// Serves the game/ folder on port 8080, nothing outside it.
+
 import { createServer } from 'node:http';
-import { readFileSync, existsSync, statSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { readFile, stat } from 'node:fs/promises';
+import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(fileURLToPath(new URL('.', import.meta.url)), 'game');
-const types: Record<string, string> = {
-  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json',
+const root = join(dirname(fileURLToPath(import.meta.url)), 'game');
+const port = 8080;
+
+const contentTypes: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.json': 'application/json; charset=utf-8',
 };
-createServer((req, res) => {
-  const path = (req.url ?? '/').split('?')[0];
-  const file = join(root, path === '/' ? 'index.html' : path);
-  if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
-    res.writeHead(404); res.end('not found'); return;
+
+const server = createServer(async (req, res) => {
+  const notFound = (): void => {
+    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('404 not found\n');
+  };
+
+  let pathname: string;
+  try {
+    pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+  } catch {
+    notFound();
+    return;
   }
-  res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
-  res.end(readFileSync(file));
-}).listen(8080, () => console.log('SENJA POST at http://localhost:8080'));
+  if (pathname === '/') pathname = '/index.html';
+
+  // Resolve inside game/ and refuse anything that climbs out of it.
+  const filePath = resolve(root, `.${pathname}`);
+  if (filePath !== root && !filePath.startsWith(root + sep)) {
+    notFound();
+    return;
+  }
+
+  try {
+    const info = await stat(filePath);
+    const target = info.isDirectory() ? join(filePath, 'index.html') : filePath;
+    const body = await readFile(target);
+    res.writeHead(200, {
+      'content-type': contentTypes[extname(target).toLowerCase()] ?? 'application/octet-stream',
+      'cache-control': 'no-store',
+    });
+    res.end(req.method === 'HEAD' ? undefined : body);
+  } catch {
+    notFound();
+  }
+});
+
+server.listen(port, () => {
+  console.log(`SENJA POST serving game/ at http://localhost:${port}/`);
+});
