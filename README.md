@@ -24,20 +24,28 @@ reserved for target rings and landing-lane lights.
    stilt villages, then drop the parcel on the mail pad.
 2. **Storm Gap**: rain, gusting crosswind that really pushes the
    aircraft, drifting rings and tight fuel. Full throttle burns about
-   about twice cruise, so gliding the gusts matters.
+   twice cruise, so gliding the gusts matters.
 3. **Night Landing**: follow the buoy lights and put the floats on the
    water lane. The landing is graded S/A/B/C/D from your actual
    touchdown: sink rate, lane offset and speed.
 
 Between sorties the hangar offers one refit of three (Big Tank, Light
 Wing, Strong Engine). Each changes fuel, burn, power and agility in the
-flight model. Clipping a ring damages the aircraft, which dulls roll
-and drags speed. Fuel exhaustion means a glide and a forced water
-landing. The flight recorder debrief totals rings, parcel accuracy,
-fuel bonus, medals and the landing grade.
+flight model. A ring threaded through its dashed middle circle is a
+perfect ring worth 250 instead of 200. Clipping a ring damages the
+aircraft, which dulls roll, drags speed and trails smoke. The parcel
+falls with real gravity, drag and wind drift, and a drop sight on the
+water shows where it would land if released now: gold while it would
+miss, green on the pad. Fuel exhaustion means a glide and a forced
+water landing, which keeps the mail dry but earns no fuel bonus; the
+bonus is paid only for finishing the route or landing on the lane.
+The flight recorder debrief totals rings, parcel accuracy, fuel
+bonus, medals and the landing grade.
 
 The HUD shows lit ALT, SPD and HDG readouts, fuel, throttle, damage,
-live wind with direction arrow, mission state, score and route progress.
+live wind with direction arrow, mission state, score, the next
+objective with its distance, route progress, and stall, low fuel and
+engine-out warnings.
 
 ## Source layout
 
